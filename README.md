@@ -13,7 +13,7 @@ A modern, minimalist, responsive website designed and developed for **The Redeem
 
 1. **Home Page (`index.html`)**:
    - Modern subtle hero section with gradient mesh, scripture motto (*John 10:10*), and immediate call-to-actions.
-   - **Interactive Dual Countdown**: Switch live between Next Parish Service (Workers' Prayer 7AM, Sunday School 8AM, Worship 9–11AM, House Fellowship 5–6PM, Digging Deep Tue 5–6PM, Faith Clinic Thu 5–6PM, Saturday Outreach 4–5:30PM & Choir/Workers' Rehearsal 5:30–7PM, plus Monthly services) and **2026 Holy Ghost Congress ("The Lord of Hosts", Dec 7–12)**.
+   - **Interactive Dual Countdown**: Switch live between Next Parish Service (Workers' Prayer 7AM, Sunday School 8AM, Worship 9–11AM, House Fellowship 5–6PM, Digging Deep Tue 5–6PM, Faith Clinic Thu 5–6PM, plus Monthly services) and **2026 Holy Ghost Congress ("The Lord of Hosts", Dec 7–12)**.
    - Complete Weekly & Monthly parish schedule sections plus 2026 Congress Spotlight.
    - Photo preview grid and WhatsApp community join banner.
 

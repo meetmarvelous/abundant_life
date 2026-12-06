@@ -115,13 +115,11 @@ function initScrollReveal() {
    4. Dynamic Church Service & 2026 Congress Countdown
    Matches Official RCCG Parish Programme Schedule:
    - Sunday: Workers' Prayer (7:00-8:00 AM), Sunday School (8:00-9:00 AM),
-             Sunday Worship Service (9:00-11:00 AM), House Fellowship (5:00-6:00 PM)
+             Sunday Worship Service (9:00-11:00 AM)
              (1st Sunday: Thanksgiving & National Online 8:00 AM-12:00 PM)
-   - 1st Day of Month: Begin the Month with Jesus (6:00-7:00 AM)
    - 1st Friday of Month: Holy Ghost Service (7:00 PM - Dawn)
    - Tuesday: Digging Deep (5:00-6:00 PM)
    - Thursday: Faith Clinic (5:00-6:00 PM)
-   - Saturday: Evangelism / Outreach (4:00-5:30 PM), Choir / Workers' Rehearsal (5:30-7:00 PM)
    - 2026 Holy Ghost Congress: "The Lord of Hosts" (Dec 7 - 12, 2026 @ 6:00 PM daily)
    ========================================================== */
 function getNextParishGathering(now) {
@@ -140,12 +138,7 @@ function getNextParishGathering(now) {
       }
     };
 
-    // 1st Day of the Month: Begin the Month with Jesus (Command the Month)
-    if (dom === 1) {
-      addCandidate(6, 0, 'Begin the Month with Jesus', '1st of Month • 6:00 AM – 7:00 AM', 'Monthly Programme');
-    }
-
-    // Sunday Programmes
+    // Sunday Programmes (House Fellowship excluded from countdown as time is not fixed)
     if (dow === 0) {
       addCandidate(7, 0, "Workers' Prayer Meeting", 'Sunday • 7:00 AM – 8:00 AM', 'Weekly Parish');
       if (isFirstWeek) {
@@ -154,7 +147,6 @@ function getNextParishGathering(now) {
         addCandidate(8, 0, 'Sunday School', 'Sunday • 8:00 AM – 9:00 AM', 'Weekly Parish');
         addCandidate(9, 0, 'Sunday Worship Service', 'Sunday • 9:00 AM – 11:00 AM', 'Weekly Parish');
       }
-      addCandidate(17, 0, 'House Fellowship', 'Sunday • 5:00 PM – 6:00 PM', 'Weekly Parish');
     }
 
     // Tuesday: Digging Deep (5:00 PM - 6:00 PM)
@@ -174,12 +166,6 @@ function getNextParishGathering(now) {
         ? 'Special Holy Ghost Service (Redemption City)'
         : `${monthName} Holy Ghost Service`;
       addCandidate(19, 0, title, '1st Friday • 7:00 PM – Dawn', 'Redemption City Live');
-    }
-
-    // Saturday: Evangelism / Outreach & Choir / Workers' Rehearsal
-    if (dow === 6) {
-      addCandidate(16, 0, 'Evangelism / Outreach', 'Saturday • 4:00 PM – 5:30 PM', 'Weekly Parish');
-      addCandidate(17, 30, "Choir / Workers' Rehearsal", 'Saturday • 5:30 PM – 7:00 PM', 'Weekly Parish');
     }
   }
 

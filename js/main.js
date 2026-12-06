@@ -116,8 +116,7 @@ function initScrollReveal() {
    Matches Official RCCG Parish Programme Schedule:
    - Sunday: Workers' Prayer (7:00-8:00 AM), Sunday School (8:00-9:00 AM),
              Sunday Worship Service (9:00-11:00 AM), House Fellowship (5:00-6:00 PM)
-             (1st Sunday: Thanksgiving & National Online 8:00 AM-12:00 PM;
-                          Holy Communion at Zonal HQ 5:00-6:00 PM)
+             (1st Sunday: Thanksgiving & National Online 8:00 AM-12:00 PM)
    - 1st Day of Month: Begin the Month with Jesus (6:00-7:00 AM)
    - 1st Friday of Month: Holy Ghost Service (7:00 PM - Dawn)
    - Tuesday: Digging Deep (5:00-6:00 PM)
@@ -151,12 +150,11 @@ function getNextParishGathering(now) {
       addCandidate(7, 0, "Workers' Prayer Meeting", 'Sunday • 7:00 AM – 8:00 AM', 'Weekly Parish');
       if (isFirstWeek) {
         addCandidate(8, 0, 'Thanksgiving & National Online Service', '1st Sunday • 8:00 AM – 12:00 PM', 'Monthly Thanksgiving');
-        addCandidate(17, 0, 'Holy Communion Service (Zonal HQ)', '1st Sunday • 5:00 PM – 6:00 PM', 'Monthly Communion');
       } else {
         addCandidate(8, 0, 'Sunday School', 'Sunday • 8:00 AM – 9:00 AM', 'Weekly Parish');
         addCandidate(9, 0, 'Sunday Worship Service', 'Sunday • 9:00 AM – 11:00 AM', 'Weekly Parish');
-        addCandidate(17, 0, 'House Fellowship', 'Sunday • 5:00 PM – 6:00 PM', 'Weekly Parish');
       }
+      addCandidate(17, 0, 'House Fellowship', 'Sunday • 5:00 PM – 6:00 PM', 'Weekly Parish');
     }
 
     // Tuesday: Digging Deep (5:00 PM - 6:00 PM)
@@ -371,17 +369,14 @@ function initCongressBannerCountdown() {
 
 /* ==========================================================
    6. Interactive Contact & Prayer Request Forms
+   - Prayer Request submits as a formatted WhatsApp message to +2348060134395
    ========================================================== */
 function initPrayerAndContactForms() {
-  const forms = ['contactForm', 'prayerForm'];
-
-  forms.forEach(formId => {
-    const form = document.getElementById(formId);
-    if (!form) return;
-
-    form.addEventListener('submit', (e) => {
+  const contactForm = document.getElementById('contactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const submitBtn = form.querySelector('button[type="submit"]');
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
       const originalText = submitBtn ? submitBtn.innerHTML : 'Submit';
 
       if (submitBtn) {
@@ -395,17 +390,47 @@ function initPrayerAndContactForms() {
       }
 
       setTimeout(() => {
-        form.reset();
+        contactForm.reset();
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalText;
         }
-        showToast(formId === 'prayerForm'
-          ? 'Hallelujah! Your prayer request has been received. Our ministerial team will uphold you in prayers.'
-          : 'Thank you! Your message has been received. We will get in touch with you shortly.');
+        showToast('Thank you! Your message has been received. We will get in touch with you shortly.');
       }, 900);
     });
-  });
+  }
+
+  const prayerForm = document.getElementById('prayerForm');
+  if (prayerForm) {
+    prayerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = (document.getElementById('prayerName')?.value || '').trim() || 'Confidential / Anonymous';
+      const phone = (document.getElementById('prayerPhone')?.value || '').trim() || 'Not provided';
+      const categorySelect = document.getElementById('prayerCategory');
+      const category = categorySelect && categorySelect.selectedIndex >= 0
+        ? categorySelect.options[categorySelect.selectedIndex].text
+        : 'General Prayer';
+      const details = (document.getElementById('prayerDetails')?.value || '').trim();
+
+      const whatsappMessage = [
+        '*PRAYER REQUEST — RCCG Abundant Life Area, Oyo*',
+        '',
+        `*Name:* ${name}`,
+        `*Phone / WhatsApp:* ${phone}`,
+        `*Category:* ${category}`,
+        '',
+        '*Prayer Petition:*',
+        details
+      ].join('\n');
+
+      const whatsappUrl = `https://wa.me/2348060134395?text=${encodeURIComponent(whatsappMessage)}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+      prayerForm.reset();
+      showToast('Opening WhatsApp to send your prayer request to our ministerial team (+234 806 013 4395).');
+    });
+  }
 }
 
 /* ==========================================================

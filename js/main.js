@@ -1,6 +1,7 @@
 /**
  * Main Interactive Application Logic
- * RCCG Abundant Life Area, Oyo
+ * RCCG Abundant Life Area, Sabo, Oyo
+ * Official Parish Programme Schedule & 2026 Holy Ghost Congress
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -8,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeaderScroll();
   initScrollReveal();
   initServiceCountdown();
+  initCongressBannerCountdown();
   initPrayerAndContactForms();
   initBackToTop();
 });
@@ -49,14 +51,12 @@ function initMobileMenu() {
   if (closeBtn) closeBtn.addEventListener('click', closeMenu);
   if (overlay) overlay.addEventListener('click', closeMenu);
 
-  // Close on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !menuDrawer.classList.contains('translate-x-full')) {
       closeMenu();
     }
   });
 
-  // Close when tapping link inside drawer
   menuDrawer.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', closeMenu);
   });
@@ -112,12 +112,159 @@ function initScrollReveal() {
 }
 
 /* ==========================================================
-   4. Dynamic Church Service Countdown
-   Calculates time to next upcoming service:
-   - Sunday Celebration Service (Sunday 8:00 AM)
-   - Tuesday Digging Deep (Tuesday 5:30 PM)
-   - Thursday Faith Clinic (Thursday 5:30 PM)
+   4. Dynamic Church Service & 2026 Congress Countdown
+   Matches Official RCCG Parish Programme Schedule:
+   - Sunday: Workers' Prayer (7:00-8:00 AM), Sunday School (8:00-9:00 AM),
+             Sunday Worship Service (9:00-11:00 AM), House Fellowship (5:00-6:00 PM)
+             (1st Sunday: Thanksgiving & National Online 8:00 AM-12:00 PM;
+                          Holy Communion at Zonal HQ 5:00-6:00 PM)
+   - 1st Day of Month: Begin the Month with Jesus (6:00-7:00 AM)
+   - 1st Friday of Month: Holy Ghost Service (7:00 PM - Dawn)
+   - Tuesday: Digging Deep (5:00-6:00 PM)
+   - Thursday: Faith Clinic (5:00-6:00 PM)
+   - Saturday: Evangelism / Outreach (4:00-5:30 PM), Choir / Workers' Rehearsal (5:30-7:00 PM)
+   - 2026 Holy Ghost Congress: "The Lord of Hosts" (Dec 7 - 12, 2026 @ 6:00 PM daily)
    ========================================================== */
+function getNextParishGathering(now) {
+  const candidates = [];
+
+  for (let offset = 0; offset <= 32; offset++) {
+    const dayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const dow = dayDate.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+    const dom = dayDate.getDate();
+    const isFirstWeek = dom <= 7;
+
+    const addCandidate = (hour, minute, name, timeStr, badgeText = 'Next Parish Service') => {
+      const target = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), hour, minute, 0, 0);
+      if (target.getTime() > now.getTime()) {
+        candidates.push({ date: target, name, timeStr, badgeText });
+      }
+    };
+
+    // 1st Day of the Month: Begin the Month with Jesus (Command the Month)
+    if (dom === 1) {
+      addCandidate(6, 0, 'Begin the Month with Jesus', '1st of Month • 6:00 AM – 7:00 AM', 'Monthly Programme');
+    }
+
+    // Sunday Programmes
+    if (dow === 0) {
+      addCandidate(7, 0, "Workers' Prayer Meeting", 'Sunday • 7:00 AM – 8:00 AM', 'Weekly Parish');
+      if (isFirstWeek) {
+        addCandidate(8, 0, 'Thanksgiving & National Online Service', '1st Sunday • 8:00 AM – 12:00 PM', 'Monthly Thanksgiving');
+        addCandidate(17, 0, 'Holy Communion Service (Zonal HQ)', '1st Sunday • 5:00 PM – 6:00 PM', 'Monthly Communion');
+      } else {
+        addCandidate(8, 0, 'Sunday School', 'Sunday • 8:00 AM – 9:00 AM', 'Weekly Parish');
+        addCandidate(9, 0, 'Sunday Worship Service', 'Sunday • 9:00 AM – 11:00 AM', 'Weekly Parish');
+        addCandidate(17, 0, 'House Fellowship', 'Sunday • 5:00 PM – 6:00 PM', 'Weekly Parish');
+      }
+    }
+
+    // Tuesday: Digging Deep (5:00 PM - 6:00 PM)
+    if (dow === 2) {
+      addCandidate(17, 0, 'Digging Deep (Bible Study)', 'Tuesday • 5:00 PM – 6:00 PM', 'Weekly Parish');
+    }
+
+    // Thursday: Faith Clinic (5:00 PM - 6:00 PM)
+    if (dow === 4) {
+      addCandidate(17, 0, 'Faith Clinic (Miracle & Prayer)', 'Thursday • 5:00 PM – 6:00 PM', 'Weekly Parish');
+    }
+
+    // 1st Friday: Holy Ghost Service (7:00 PM to Dawn)
+    if (dow === 5 && isFirstWeek) {
+      const monthName = dayDate.toLocaleString('en-US', { month: 'long' });
+      const title = dayDate.getMonth() === 2
+        ? 'Special Holy Ghost Service (Redemption City)'
+        : `${monthName} Holy Ghost Service`;
+      addCandidate(19, 0, title, '1st Friday • 7:00 PM – Dawn', 'Redemption City Live');
+    }
+
+    // Saturday: Evangelism / Outreach & Choir / Workers' Rehearsal
+    if (dow === 6) {
+      addCandidate(16, 0, 'Evangelism / Outreach', 'Saturday • 4:00 PM – 5:30 PM', 'Weekly Parish');
+      addCandidate(17, 30, "Choir / Workers' Rehearsal", 'Saturday • 5:30 PM – 7:00 PM', 'Weekly Parish');
+    }
+  }
+
+  candidates.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return candidates[0] || null;
+}
+
+function getNextMajorEvent(now) {
+  // 2026 Holy Ghost Congress: Mon Dec 7 – Sat Dec 12, 2026 (closing Sun Dec 13)
+  const congressOpening = new Date(2026, 11, 7, 18, 0, 0, 0);
+  const congressEnd = new Date(2026, 11, 13, 12, 0, 0, 0);
+
+  if (now.getTime() < congressOpening.getTime()) {
+    return {
+      date: congressOpening,
+      name: '2026 Holy Ghost Congress: "The Lord of Hosts"',
+      timeStr: 'Dec 7–12 • 6:00 PM Daily',
+      badgeText: 'Redemption City'
+    };
+  }
+
+  if (now.getTime() <= congressEnd.getTime()) {
+    // Find next 6:00 PM session during Congress (Dec 7-12) or Dec 13 8:00 AM Closing Thanksgiving
+    for (let day = 7; day <= 12; day++) {
+      const session = new Date(2026, 11, day, 18, 0, 0, 0);
+      if (session.getTime() > now.getTime()) {
+        const isVigil = day === 11;
+        return {
+          date: session,
+          name: isVigil
+            ? 'Congress All-Night Holy Ghost Service Vigil'
+            : `2026 Congress Day ${day - 6}: "The Lord of Hosts"`,
+          timeStr: isVigil ? 'Fri, Dec 11 • 6:00 PM – Dawn' : `Dec ${day} • 6:00 PM Daily`,
+          badgeText: 'Congress Live Week'
+        };
+      }
+    }
+    return {
+      date: new Date(2026, 11, 13, 8, 0, 0, 0),
+      name: '2026 Congress Closing Thanksgiving Session',
+      timeStr: 'Sun, Dec 13 • 8:00 AM',
+      badgeText: 'Congress Finale'
+    };
+  }
+
+  // Seasonal Dec 2026 events after Congress
+  const letsGoFishingStart = new Date(2026, 11, 22, 8, 0, 0, 0);
+  if (now.getTime() < letsGoFishingStart.getTime()) {
+    return {
+      date: letsGoFishingStart,
+      name: "Let's Go A Fishing (Christmas Outreach)",
+      timeStr: 'Dec 22–27 • 8:00 AM – 1:00 PM',
+      badgeText: 'Seasonal Outreach'
+    };
+  }
+
+  const crossover = new Date(2026, 11, 31, 21, 0, 0, 0);
+  if (now.getTime() < crossover.getTime()) {
+    return {
+      date: crossover,
+      name: 'Watchnight / Crossover Service',
+      timeStr: 'Dec 31 • 9:00 PM – 1:00 AM',
+      badgeText: 'Crossover Night'
+    };
+  }
+
+  // Fallback for 2027+: next 1st Friday Holy Ghost Service
+  for (let offset = 0; offset <= 35; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 19, 0, 0, 0);
+    if (d.getDay() === 5 && d.getDate() <= 7 && d.getTime() > now.getTime()) {
+      const m = d.toLocaleString('en-US', { month: 'long' });
+      return {
+        date: d,
+        name: `${m} Holy Ghost Service (Redemption City)`,
+        timeStr: '1st Friday • 7:00 PM – Dawn',
+        badgeText: 'Redemption City'
+      };
+    }
+  }
+
+  return getNextParishGathering(now);
+}
+
 function initServiceCountdown() {
   const daysEl = document.getElementById('countDays');
   const hoursEl = document.getElementById('countHours');
@@ -125,48 +272,42 @@ function initServiceCountdown() {
   const secsEl = document.getElementById('countSecs');
   const serviceNameEl = document.getElementById('upcomingServiceName');
   const serviceTimeEl = document.getElementById('upcomingServiceTime');
+  const badgeEl = document.getElementById('upcomingServiceBadge');
 
   if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
 
-  function getNextService() {
-    const now = new Date();
-    // Schedule targets: day of week (0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat)
-    const services = [
-      { day: 0, hour: 8, minute: 0, name: 'Glorious Sunday Celebration', timeStr: 'Sunday @ 8:00 AM' },
-      { day: 2, hour: 17, minute: 30, name: 'Digging Deep (Bible Study)', timeStr: 'Tuesday @ 5:30 PM' },
-      { day: 4, hour: 17, minute: 30, name: 'Faith Clinic (Miracle & Prayer)', timeStr: 'Thursday @ 5:30 PM' }
-    ];
+  let countdownMode = 'parish'; // 'parish' or 'congress'
+  const tabButtons = document.querySelectorAll('.countdown-mode-btn');
 
-    let upcoming = null;
-    let shortestDiff = Infinity;
-
-    for (const s of services) {
-      let target = new Date(now);
-      let dayDiff = s.day - now.getDay();
-      if (dayDiff < 0 || (dayDiff === 0 && (now.getHours() > s.hour || (now.getHours() === s.hour && now.getMinutes() >= s.minute)))) {
-        dayDiff += 7;
-      }
-      target.setDate(now.getDate() + dayDiff);
-      target.setHours(s.hour, s.minute, 0, 0);
-
-      const diff = target.getTime() - now.getTime();
-      if (diff > 0 && diff < shortestDiff) {
-        shortestDiff = diff;
-        upcoming = { ...s, date: target };
-      }
-    }
-
-    return upcoming;
-  }
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      countdownMode = btn.dataset.mode || 'parish';
+      tabButtons.forEach(b => {
+        if (b === btn) {
+          b.classList.add('bg-amber-500', 'text-slate-950', 'shadow-sm');
+          b.classList.remove('text-slate-300', 'hover:text-white');
+        } else {
+          b.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-sm');
+          b.classList.add('text-slate-300', 'hover:text-white');
+        }
+      });
+      update();
+    });
+  });
 
   function update() {
-    const next = getNextService();
-    if (!next) return;
+    const now = new Date();
+    const target = countdownMode === 'congress'
+      ? getNextMajorEvent(now)
+      : getNextParishGathering(now);
 
-    if (serviceNameEl) serviceNameEl.textContent = next.name;
-    if (serviceTimeEl) serviceTimeEl.textContent = next.timeStr;
+    if (!target) return;
 
-    const diff = next.date.getTime() - new Date().getTime();
+    if (serviceNameEl) serviceNameEl.textContent = target.name;
+    if (serviceTimeEl) serviceTimeEl.textContent = target.timeStr;
+    if (badgeEl) badgeEl.textContent = target.badgeText;
+
+    const diff = target.date.getTime() - now.getTime();
     if (diff <= 0) {
       daysEl.textContent = '00';
       hoursEl.textContent = '00';
@@ -191,7 +332,45 @@ function initServiceCountdown() {
 }
 
 /* ==========================================================
-   5. Interactive Contact & Prayer Request Forms
+   5. Dedicated 2026 Congress Spotlight Countdown (Events Page)
+   ========================================================== */
+function initCongressBannerCountdown() {
+  const daysEl = document.getElementById('congressDays');
+  const hoursEl = document.getElementById('congressHours');
+  const minsEl = document.getElementById('congressMins');
+  const secsEl = document.getElementById('congressSecs');
+  const statusEl = document.getElementById('congressCountdownLabel');
+
+  if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+  function updateCongress() {
+    const now = new Date();
+    const nextEvent = getNextMajorEvent(now);
+    if (!nextEvent) return;
+
+    if (statusEl) statusEl.textContent = `${nextEvent.name} (${nextEvent.timeStr})`;
+
+    const diff = nextEvent.date.getTime() - now.getTime();
+    if (diff <= 0) {
+      daysEl.textContent = '00';
+      hoursEl.textContent = '00';
+      minsEl.textContent = '00';
+      secsEl.textContent = '00';
+      return;
+    }
+
+    daysEl.textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+    hoursEl.textContent = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+    minsEl.textContent = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
+    secsEl.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+  }
+
+  updateCongress();
+  setInterval(updateCongress, 1000);
+}
+
+/* ==========================================================
+   6. Interactive Contact & Prayer Request Forms
    ========================================================== */
 function initPrayerAndContactForms() {
   const forms = ['contactForm', 'prayerForm'];
@@ -215,15 +394,14 @@ function initPrayerAndContactForms() {
         `;
       }
 
-      // Simulate sending to ministry team
       setTimeout(() => {
         form.reset();
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalText;
         }
-        showToast(formId === 'prayerForm' 
-          ? 'Hallelujah! Your prayer request has been received. Our ministerial team will uphold you in prayers.' 
+        showToast(formId === 'prayerForm'
+          ? 'Hallelujah! Your prayer request has been received. Our ministerial team will uphold you in prayers.'
           : 'Thank you! Your message has been received. We will get in touch with you shortly.');
       }, 900);
     });
@@ -231,14 +409,14 @@ function initPrayerAndContactForms() {
 }
 
 /* ==========================================================
-   6. Minimalist Toast Notification
+   7. Minimalist Toast Notification
    ========================================================== */
 function showToast(message, duration = 4500) {
   let toast = document.getElementById('toastMessage');
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'toastMessage';
-    toast.className = 'fixed bottom-6 right-6 z-50 max-w-md bg-slate-900 text-white px-5 py-4 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700/50';
+    toast.className = 'fixed bottom-6 right-4 sm:right-6 z-50 max-w-[calc(100vw-2rem)] sm:max-w-md bg-slate-900 text-white px-5 py-4 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700/50';
     document.body.appendChild(toast);
   }
 
@@ -260,7 +438,7 @@ function showToast(message, duration = 4500) {
 }
 
 /* ==========================================================
-   7. Back to Top Button
+   8. Back to Top Button
    ========================================================== */
 function initBackToTop() {
   const btn = document.getElementById('backToTopBtn');

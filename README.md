@@ -13,9 +13,8 @@ A modern, minimalist, responsive website designed and developed for **The Redeem
 
 1. **Home Page (`index.html`)**:
    - Modern subtle hero section with gradient mesh, scripture motto (*John 10:10*), and immediate call-to-actions.
-   - **Interactive Live Service Countdown**: Automatically calculates remaining time until the next upcoming service (Sunday Celebration @ 8:00 AM, Tuesday Digging Deep @ 5:30 PM, or Thursday Faith Clinic @ 5:30 PM).
-   - Weekly service showcase cards with specific meeting times.
-   - RCCG Worldwide connection banner highlighting Redemption City programmes.
+   - **Interactive Dual Countdown**: Switch live between Next Parish Service (Workers' Prayer 7AM, Sunday School 8AM, Worship 9–11AM, House Fellowship 5–6PM, Digging Deep Tue 5–6PM, Faith Clinic Thu 5–6PM, Saturday Outreach 4–5:30PM & Choir/Workers' Rehearsal 5:30–7PM, plus Monthly services) and **2026 Holy Ghost Congress ("The Lord of Hosts", Dec 7–12)**.
+   - Complete Weekly & Monthly parish schedule sections plus 2026 Congress Spotlight.
    - Photo preview grid and WhatsApp community join banner.
 
 2. **About Page (`about.html`)**:
@@ -31,10 +30,9 @@ A modern, minimalist, responsive website designed and developed for **The Redeem
    - **Fullscreen Lightbox**: Keyboard navigation (Arrow keys, Esc), zoom-in modal with titles and captions.
    - Utilizes all 8 church photographs from `website/images/`.
 
-4. **Events Page (`events.html`)**:
-   - Filterable schedule: Weekly Gatherings, RCCG National (Redemption City), Special Conferences, and Past Celebrations.
-   - Covers Monthly Holy Ghost Service (1st Friday), Annual Convention (August), Holy Ghost Congress (December), and Divine Encounter.
-   - Direct link to WhatsApp for study outlines and service notifications.
+4. **Events & Programme Schedule Page (`events.html`)**:
+   - **2026 Holy Ghost Congress Spotlight**: Theme (*The Lord of Hosts*), Dec 7–12, 2026 (closing into Dec 13), Redemption City venue, Ministering (Pastor E.A. Adeboye & anointed ministers), daily 6:00 PM plenary & Dec 11 all-night vigil, RTM / Dove TV / YouTube / Facebook streaming channels, and live Congress countdown.
+   - **Filterable Schedule**: All 8 Weekly Programmes, all 4 Monthly Programmes, all 6 Annual & Seasonal Programmes, and Past Gatherings.
 
 5. **Contact & Location Page (`contact.html`)**:
    - Direct Church WhatsApp group invitation cards.
